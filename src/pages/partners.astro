@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+
+const reach = [
+  ['Get discovered', 'Your models appear in the library, search and comparison views that developers use to choose.'],
+  ['Launch with a spotlight', 'Announce a release with the homepage banner, a featured section and a dedicated model page.'],
+  ['See what converts', 'Follow page views, trial requests and usage for each model you list.'],
+];
+const packages = [
+  { name: 'Listed', text: 'Be in the marketplace.', items: ['Model pages', 'Library and search', 'Code samples'] },
+  { name: 'Featured', text: 'Stand out at launch.', items: ['Everything in Listed', 'Featured card placement', 'Announcement banner'], highlight: true },
+  { name: 'Spotlight', text: 'Own the homepage.', items: ['Everything in Featured', 'Homepage spotlight section', 'Co-marketing campaign'] },
+];
+---
+<Base title="For AI companies" description="Promote your models to developers.">
+  <section class="page-head center">
+    <div class="wrap">
+      <span class="label">For AI companies</span>
+      <h1>Put your model in front of developers</h1>
+      <p class="lead">{site.name} is a marketing platform for AI products: list your models, run launches and reach teams ready to build.</p>
+      <div class="actions"><a class="btn btn-primary" href="#contact">Apply to list</a></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="grid cols-3">
+      {reach.map(([t, d], i) => <div class="card" data-reveal><span class="step">0{i + 1}</span><h3>{t}</h3><p class="muted">{d}</p></div>)}
+    </div>
+  </section>
+
+  <section class="section" id="packages">
+    <div class="wrap">
+      <div class="section-head center" data-reveal>
+        <h2>Partner packages</h2>
+        <p class="lead">Pricing is shared on request.</p>
+      </div>
+      <div class="grid cols-3">
+        {packages.map((p) => (
+          <div class:list={['card', 'plan', { highlight: p.highlight }]} data-reveal>
+            <h3>{p.name}</h3>
+            <p class="muted">{p.text}</p>
+            <ul class="ticks">{p.items.map((i) => <li>{i}</li>)}</ul>
+            <a class:list={['btn', p.highlight ? 'btn-primary' : 'btn-ghost']} href="#contact">Enquire</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section tinted" id="contact">
+    <div class="narrow">
+      <h2>Tell us about your model</h2>
+      <p class="notice">Staging demo: this form does not send or store anything.</p>
+      <form class="form" id="partner-form">
+        <label>Company name <input name="company" required autocomplete="organization" /></label>
+        <label>Work email <input name="email" type="email" required autocomplete="email" /></label>
+        <label>What would you like to promote? <textarea name="about" rows="4"></textarea></label>
+        <button class="btn btn-primary" type="submit">Send enquiry</button>
+      </form>
+      <p class="notice" id="thanks" role="status" hidden>Thanks. In the live site this would reach the partnerships team. Nothing was sent.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#partner-form')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.hidden = true;
+    document.querySelector<HTMLElement>('#thanks')!.hidden = false;
+  });
+</script>

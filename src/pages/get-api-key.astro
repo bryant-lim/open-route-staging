@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Get API key">
+  <section class="page-head center">
+    <div class="wrap">
+      <span class="label">Get started</span>
+      <h1>Get your API key</h1>
+      <p class="lead">Name your project to generate a key. No card needed.</p>
+    </div>
+  </section>
+  <section class="narrow" style="padding-bottom:96px;max-width:520px">
+    <p class="notice">Staging demo: no account is created, nothing is sent or stored, and the key does not work.</p>
+    <form class="form" id="key-form">
+      <label>Project name <input name="project" required placeholder="my-first-app" autocomplete="off" /></label>
+      <button class="btn btn-primary" type="submit">Generate demo key</button>
+    </form>
+    <div id="result" hidden>
+      <h2 style="font-size:1.4rem;margin-top:24px">Your demo key</h2>
+      <div class="keybox">
+        <code id="key"></code>
+        <button class="btn btn-ghost btn-small" type="button" id="copy-key">Copy</button>
+      </div>
+      <p style="margin-top:20px"><a href="/developers#quickstart">Continue to the quickstart →</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#key-form')!;
+  const key = document.querySelector<HTMLElement>('#key')!;
+  const copy = document.querySelector<HTMLButtonElement>('#copy-key')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    key.textContent = 'demo-' + [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+    document.querySelector<HTMLElement>('#result')!.hidden = false;
+    copy.textContent = 'Copy';
+  });
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(key.textContent!);
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Select to copy';
+    }
+  });
+</script>

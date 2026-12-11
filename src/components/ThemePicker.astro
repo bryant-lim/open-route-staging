@@ -1,0 +1,22 @@
+---
+import { themes } from '../data/site';
+---
+<div class="themes" role="group" aria-label="Preview colour palette">
+  <span>Palette</span>
+  {themes.map((t) => (
+    <button type="button" data-set-theme={t.id} style={`--swatch:${t.swatch}`} aria-label={t.label} title={t.label}></button>
+  ))}
+</div>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set-theme]');
+  const mark = () =>
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === document.documentElement.dataset.theme)));
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      document.documentElement.dataset.theme = b.dataset.setTheme!;
+      try { localStorage.setItem('theme', b.dataset.setTheme!); } catch {}
+      mark();
+    }),
+  );
+  mark();
+</script>

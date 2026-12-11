@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import { models, providers, categories } from '../../data/models';
+---
+<Base title="Models" description="Browse every model by type, company and price.">
+  <section class="page-head">
+    <div class="wrap">
+      <span class="label">Model library</span>
+      <h1>Models</h1>
+      <p class="lead">Search, filter and compare models from every partner.</p>
+    </div>
+  </section>
+  <section class="wrap" style="padding-bottom:96px">
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search models, companies or features" aria-label="Search models" />
+      <select id="provider" aria-label="Company">
+        <option value="">All companies</option>
+        {providers.map((p) => <option value={p.id}>{p.name}</option>)}
+      </select>
+      <select id="sort" aria-label="Sort">
+        <option value="new">Newest first</option>
+        <option value="price">Lowest input price</option>
+      </select>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by type">
+      {['All', ...categories].map((c, i) => <button type="button" class="chip" data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
+    </div>
+    <p class="muted" id="count" role="status">{models.length} models</p>
+    <div class="grid cols-3" id="grid">
+      {[...models].sort((a, b) => b.released.localeCompare(a.released)).map((m) => <ModelCard model={m} />)}
+    </div>
+    <p class="notice" id="empty" hidden>No models match. Try a different search or filter.</p>
+  </section>
+</Base>
+
+<script>
+  const q = document.querySelector<HTMLInputElement>('#q')!;
+  const provider = document.querySelector<HTMLSelectElement>('#provider')!;
+  const sort = document.querySelector<HTMLSelectElement>('#sort')!;
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-cat]');
+  const grid = document.querySelector<HTMLElement>('#grid')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.model-card')];
+  let category = new URLSearchParams(location.search).get('type') ?? 'All';
+  if (![...chips].some((c) => c.dataset.cat === category)) category = 'All';
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((c) => {
+      c.hidden =
+        (category !== 'All' && c.dataset.category !== category) ||
+        (!!provider.value && c.dataset.provider !== provider.value) ||
+        !c.dataset.search!.includes(term);
+      if (!c.hidden) shown++;
+    });
+    [...cards]
+      .sort((a, b) =>
+        sort.value === 'price'
+          ? Number(a.dataset.price) - Number(b.dataset.price)
+          : b.dataset.released!.localeCompare(a.dataset.released!),
+      )
+      .forEach((c) => grid.append(c));
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === category)));
+    document.querySelector('#count')!.textContent = `${shown} model${shown === 1 ? '' : 's'}`;
+    document.querySelector<HTMLElement>('#empty')!.hidden = shown > 0;
+  }
+
+  q.addEventListener('input', apply);
+  provider.addEventListener('change', apply);
+  sort.addEventListener('change', apply);
+  chips.forEach((c) => c.addEventListener('click', () => { category = c.dataset.cat!; apply(); }));
+  apply();
+</script>

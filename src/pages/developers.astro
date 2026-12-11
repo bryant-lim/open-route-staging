@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeTabs from '../components/CodeTabs.astro';
+import { models, samples, modelId } from '../data/models';
+import { site } from '../data/site';
+
+const chat = models.find((m) => m.slug === 'kestrel-flash')!;
+
+const install = [
+  { label: 'Python', code: 'pip install openroute' },
+  { label: 'TypeScript', code: 'npm install openroute' },
+];
+const stream = [
+  {
+    label: 'Python',
+    code: [
+      'stream = client.chat.completions.create(',
+      `    model="${modelId(chat)}",`,
+      '    messages=[{"role": "user", "content": "Write a haiku."}],',
+      '    stream=True,',
+      ')',
+      'for chunk in stream:',
+      '    print(chunk.choices[0].delta.content or "", end="")',
+    ].join('\n'),
+  },
+  {
+    label: 'TypeScript',
+    code: [
+      'const stream = await client.chat.completions.create({',
+      `  model: '${modelId(chat)}',`,
+      "  messages: [{ role: 'user', content: 'Write a haiku.' }],",
+      '  stream: true,',
+      '});',
+      'for await (const chunk of stream) {',
+      "  process.stdout.write(chunk.choices[0].delta.content ?? '');",
+      '}',
+    ].join('\n'),
+  },
+];
+const endpoints = [
+  ['POST', '/chat/completions', 'Chat and code models'],
+  ['POST', '/images/generations', 'Create images'],
+  ['POST', '/videos/generations', 'Create video clips'],
+  ['POST', '/audio/speech', 'Text to speech'],
+  ['POST', '/audio/transcriptions', 'Speech to text'],
+  ['POST', '/embeddings', 'Text embeddings'],
+  ['POST', '/rerank', 'Re-order search results'],
+  ['GET', '/models', 'List available models'],
+];
+const errors = [
+  ['401', 'Missing or invalid API key.'],
+  ['402', 'Balance or budget exhausted.'],
+  ['429', 'Rate limit reached. Retry after the time in the response header.'],
+  ['502', 'The model provider failed and no fallback was available.'],
+];
+---
+<Base title="Developers" description="Quickstart and API reference.">
+  <section class="page-head">
+    <div class="wrap">
+      <span class="label">Developers</span>
+      <h1>Build with one API</h1>
+      <p class="lead">Quickstart, authentication and the endpoints you need.</p>
+      <div class="actions"><a class="btn btn-primary" href="/get-api-key">Get API key</a></div>
+    </div>
+  </section>
+
+  <div class="wrap docs">
+    <aside aria-label="On this page">
+      <a href="#quickstart">Quickstart</a>
+      <a href="#auth">Authentication</a>
+      <a href="#streaming">Streaming</a>
+      <a href="#reference">API reference</a>
+      <a href="#errors">Errors &amp; limits</a>
+    </aside>
+    <div>
+      <section data-reveal id="quickstart">
+        <h2>Quickstart</h2>
+        <p>1. Install the SDK.</p>
+        <CodeTabs samples={install} />
+        <p style="margin-top:24px">2. Export your key.</p>
+        <CodeTabs samples={[{ label: 'Shell', code: `export ${site.keyEnv}="your-key"` }]} />
+        <p style="margin-top:24px">3. Send a request.</p>
+        <CodeTabs samples={samples(chat)} />
+      </section>
+      <section data-reveal id="auth">
+        <h2>Authentication</h2>
+        <p>Every request needs a bearer token in the <code>Authorization</code> header. The base URL is <code>{site.apiBase}</code>.</p>
+        <p class="notice">Keep keys on your server. Never ship them in browser or mobile code.</p>
+      </section>
+      <section data-reveal id="streaming">
+        <h2>Streaming</h2>
+        <p>Set <code>stream</code> to receive tokens as they are generated.</p>
+        <CodeTabs samples={stream} />
+      </section>
+      <section data-reveal id="reference">
+        <h2>API reference</h2>
+        <div class="table-wrap">
+          <table style="min-width:520px">
+            <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+            <tbody>{endpoints.map(([a, b, c]) => <tr><td>{a}</td><td><code>{b}</code></td><td>{c}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+      <section data-reveal id="errors">
+        <h2>Errors and limits</h2>
+        <div class="table-wrap">
+          <table style="min-width:0">
+            <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+            <tbody>{errors.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p style="margin-top:16px">Rate limits depend on your <a href="/pricing">plan</a>.</p>
+      </section>
+    </div>
+  </div>
+</Base>

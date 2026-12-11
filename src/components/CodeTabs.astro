@@ -1,0 +1,36 @@
+---
+interface Props { samples: { label: string; code: string }[] }
+const { samples } = Astro.props;
+---
+<div class="code" data-code>
+  <div class="code-bar">
+    <div class="code-tabs">
+      {samples.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>)}
+    </div>
+    <button type="button" class="copy">Copy</button>
+  </div>
+  {samples.map((s, i) => <pre hidden={i !== 0}><code>{s.code}</code></pre>)}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-code]').forEach((box) => {
+    const tabs = box.querySelectorAll<HTMLButtonElement>('.code-tabs button');
+    const panes = box.querySelectorAll('pre');
+    const copy = box.querySelector<HTMLButtonElement>('.copy')!;
+    tabs.forEach((tab, i) =>
+      tab.addEventListener('click', () => {
+        tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(i === j)));
+        panes.forEach((p, j) => (p.hidden = i !== j));
+      }),
+    );
+    copy.addEventListener('click', async () => {
+      const visible = [...panes].find((p) => !p.hidden)!;
+      try {
+        await navigator.clipboard.writeText(visible.textContent ?? '');
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Select to copy';
+      }
+      setTimeout(() => (copy.textContent = 'Copy'), 1500);
+    });
+  });
+</script>

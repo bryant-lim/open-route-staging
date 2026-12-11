@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import { models, categories, providerOf, money } from '../data/models';
+
+const plans = [
+  { name: 'Pay as you go', price: '$0', note: '/ month', text: 'For prototypes and small apps.', items: ['All models', 'Pay per use at listed rates', '60 requests per minute', 'Community support'], cta: 'Get API key', href: '/get-api-key' },
+  { name: 'Scale', price: '$99', note: '/ month + usage', text: 'For products with real traffic.', items: ['Everything in Pay as you go', '1,000 requests per minute', 'Team seats and budgets', 'Email support'], cta: 'Start with Scale', href: '/get-api-key', highlight: true },
+  { name: 'Enterprise', price: 'Custom', note: '', text: 'For regulated and high-volume teams.', items: ['Reserved capacity', 'SSO and audit logs', 'Zero data retention', 'Uptime SLA'], cta: 'Contact sales', href: '/contact-sales' },
+];
+
+const faqs = [
+  ['How am I billed?', 'Usage is metered per request at the rate shown for each model, and drawn from your account balance.'],
+  ['Are input and output priced differently?', 'For language models, yes. Image, video and audio models are priced per image, second or minute.'],
+  ['Do I pay for failed requests?', 'No. Requests that return an error from the platform or provider are not charged.'],
+  ['Can I set a spending limit?', 'Yes. Set a monthly budget with alerts, and requests stop when the limit is reached.'],
+];
+---
+<Base title="Pricing" description="Plans and per-model rates.">
+  <section class="page-head center">
+    <div class="wrap">
+      <span class="label">Pricing</span>
+      <h1>Simple, usage-based pricing</h1>
+      <p class="lead">Start free, pay for what you use, and upgrade when you need more headroom.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="grid cols-3">
+      {plans.map((p) => (
+        <div class:list={['card', 'plan', { highlight: p.highlight }]} data-reveal>
+          <h2 style="font-size:1.25rem">{p.name}</h2>
+          <p class="muted">{p.text}</p>
+          <p class="price">{p.price} <small>{p.note}</small></p>
+          <ul class="ticks">{p.items.map((i) => <li>{i}</li>)}</ul>
+          <a class:list={['btn', p.highlight ? 'btn-primary' : 'btn-ghost']} href={p.href}>{p.cta}</a>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 data-reveal>Model rates</h2>
+      <div class="chips" role="group" aria-label="Model type">
+        {categories.map((c, i) => <button type="button" class="chip" data-rate={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
+      </div>
+      {categories.map((c, i) => (
+        <div class="table-wrap" data-table={c} hidden={i !== 0}>
+          <table>
+            <thead><tr><th>Model</th><th>Company</th><th>Input</th><th>Output</th><th>Unit</th></tr></thead>
+            <tbody>
+              {models.filter((m) => m.category === c).map((m) => (
+                <tr>
+                  <th scope="row"><a href={`/models/${m.slug}`}>{m.name}</a></th>
+                  <td>{providerOf(m).name}</td>
+                  <td>{money(m.input)}</td>
+                  <td>{m.output !== undefined ? money(m.output) : '—'}</td>
+                  <td class="muted">per {m.unit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="narrow" style="padding-bottom:96px">
+    <h2 data-reveal>Questions</h2>
+    {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+  </section>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-rate]');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      document.querySelectorAll<HTMLElement>('[data-table]').forEach((t) => (t.hidden = t.dataset.table !== chip.dataset.rate));
+    }),
+  );
+</script>

@@ -1,0 +1,124 @@
+---
+import { site } from '../data/site';
+
+// Each row is a timeline. Neutral provider names on purpose: a partner company
+// should never be shown failing on the client's own marketing page.
+const SLOTS = 32;
+type Span = [from: number, to: number, state: 'ok' | 'bad'];
+const rows: { name: string; spans: Span[] }[] = [
+  { name: 'Provider A', spans: [[0, 7, 'ok'], [7, 11, 'bad']] },
+  { name: 'Provider B', spans: [[7, 19, 'ok'], [19, 23, 'bad']] },
+  { name: 'Provider C', spans: [[19, SLOTS, 'ok']] },
+];
+// What the status line says from each moment on. `active` is the row serving traffic.
+const events = [
+  { at: 0, active: 0, tone: 'ok', text: 'Serving requests from Provider A' },
+  { at: 7, active: 1, tone: 'bad', text: 'Provider A is rate limited (429). Rerouted to Provider B' },
+  { at: 12, active: 1, tone: 'ok', text: 'Serving requests from Provider B' },
+  { at: 19, active: 2, tone: 'bad', text: 'Provider B timed out. Rerouted to Provider C' },
+  { at: 24, active: 2, tone: 'ok', text: 'Serving requests from Provider C' },
+];
+const last = events[events.length - 1];
+const slots = Array.from({ length: SLOTS }, (_, i) => i);
+const stateAt = (spans: Span[], i: number) => spans.find(([a, b]) => i >= a && i < b)?.[2] ?? 'idle';
+---
+<div class="failover" data-failover data-events={JSON.stringify(events)}>
+  <div class="fo-head">
+    <span>Providers</span>
+    <button type="button" class="fo-toggle" hidden>Pause</button>
+  </div>
+  <div class="fo-body">
+    {rows.map((row, r) => (
+      <div class:list={['fo-row', { active: r === last.active }]} data-row>
+        <p>{row.name}<i aria-hidden="true"></i></p>
+        <div class="fo-cells" aria-hidden="true">
+          {slots.map((i) => <b class={stateAt(row.spans, i)}></b>)}
+        </div>
+      </div>
+    ))}
+    <div class="fo-row fo-through">
+      <p>Through {site.name}</p>
+      <div class="fo-cells" aria-hidden="true">{slots.map(() => <b class="ok"></b>)}</div>
+    </div>
+    <p class="fo-status" data-tone={last.tone}><i aria-hidden="true"></i><span>{last.text}</span></p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-failover]').forEach((box) => {
+    // Without motion, the finished timeline stays on screen as rendered.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const events: { at: number; active: number; tone: string; text: string }[] = JSON.parse(box.dataset.events!);
+    const timelines = [...box.querySelectorAll('.fo-cells')].map((el) => [...el.children] as HTMLElement[]);
+    const rows = [...box.querySelectorAll('[data-row]')];
+    const status = box.querySelector<HTMLElement>('.fo-status')!;
+    const text = status.querySelector('span')!;
+    const toggle = box.querySelector<HTMLButtonElement>('.fo-toggle')!;
+    const slots = timelines[0].length;
+    const hold = 12; // extra ticks to rest on the full picture before replaying
+
+    let tick = 0;
+    let timer = 0;
+    let visible = false;
+    let paused = false;
+
+    const draw = () => {
+      timelines.forEach((cells) => cells.forEach((c, i) => c.classList.toggle('on', i <= tick)));
+      const now = [...events].reverse().find((e) => tick >= e.at)!;
+      rows.forEach((row, i) => row.classList.toggle('active', i === now.active));
+      status.dataset.tone = now.tone;
+      if (text.textContent !== now.text) text.textContent = now.text;
+    };
+    const run = () => {
+      clearInterval(timer);
+      if (!visible || paused) return;
+      timer = window.setInterval(() => {
+        tick = (tick + 1) % (slots + hold);
+        draw();
+      }, 230);
+    };
+
+    box.classList.add('playing');
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      toggle.textContent = paused ? 'Play' : 'Pause';
+      run();
+    });
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        run();
+      },
+      { threshold: 0.35 },
+    ).observe(box);
+    draw();
+  });
+</script>
+
+<style>
+  .failover { background: color-mix(in srgb, var(--ink) 70%, #000); border: 1px solid #ffffff1f; border-radius: 14px; min-width: 0; }
+  .fo-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; border-bottom: 1px solid #ffffff1a; font-size: 0.95rem; }
+  .fo-toggle { font: 500 0.7rem var(--mono); text-transform: uppercase; color: #b6b3d0; background: none; border: 1px solid #ffffff26; border-radius: 5px; padding: 5px 10px; cursor: pointer; }
+  .fo-body { display: grid; gap: 18px; padding: 22px; }
+  p { margin: 0; }
+  .fo-row p { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.92rem; color: #a5a2bd; transition: color 0.3s; }
+  .fo-row.active p, .fo-through p { color: #fff; }
+  .fo-row p i { width: 7px; height: 7px; border-radius: 50%; background: #22c97a; opacity: 0; transition: opacity 0.3s; }
+  .fo-row.active p i { opacity: 1; box-shadow: 0 0 10px #22c97a; }
+  .fo-through { border-top: 1px solid #ffffff1a; padding-top: 18px; }
+  .fo-cells { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 3px; }
+  b { height: 22px; border-radius: 3px; background: #ffffff0f; transition: background-color 0.25s; }
+  b.ok { background: #22c97a; }
+  b.bad { background: #ff3d62; }
+  .playing b:not(.on) { background: #ffffff0f; }
+  .fo-status { display: flex; gap: 10px; align-items: baseline; font: 0.78rem/1.5 var(--mono); color: #d5d3e6; background: #ffffff0a; border-radius: 8px; padding: 11px 14px; min-height: 3.9em; }
+  .fo-status i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #22c97a; }
+  .fo-status[data-tone='bad'] i { background: #ff3d62; }
+  @media (max-width: 640px) {
+    .fo-body { padding: 16px; }
+    .fo-cells { gap: 2px; }
+    b { height: 16px; border-radius: 2px; }
+  }
+</style>

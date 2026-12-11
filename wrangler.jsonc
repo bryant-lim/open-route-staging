@@ -1,0 +1,6 @@
+{
+  // Used by `npx wrangler deploy` (Cloudflare Workers static assets).
+  "name": "open-route-staging",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

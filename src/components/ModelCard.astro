@@ -1,0 +1,23 @@
+---
+import { type Model, providerOf, money, contextLabel } from '../data/models';
+interface Props { model: Model }
+const { model: m } = Astro.props;
+const p = providerOf(m);
+---
+<a class="card model-card" href={`/models/${m.slug}`}
+  data-reveal data-category={m.category} data-provider={m.provider} data-price={m.input} data-released={m.released}
+  data-search={`${m.name} ${p.name} ${m.category} ${m.tags.join(' ')}`.toLowerCase()}>
+  <div class="model-top">
+    <span class="avatar" style={`--c:${p.color}`}>{p.name[0]}</span>
+    <span class="label">{m.category}</span>
+    {m.isNew && <span class="badge">New</span>}
+  </div>
+  <h3>{m.name}</h3>
+  <p class="by">{p.name}</p>
+  <p class="summary">{m.summary}</p>
+  <dl>
+    <div><dt>{m.unit === '1M tokens' ? 'Input / 1M' : `Per ${m.unit}`}</dt><dd>{money(m.input)}</dd></div>
+    <div><dt>Context</dt><dd>{contextLabel(m.context)}</dd></div>
+    <div><dt>Speed</dt><dd>{m.speed}</dd></div>
+  </dl>
+</a>

@@ -1,0 +1,97 @@
+---
+import Logo from './Logo.astro';
+import { menu } from '../data/menu';
+const path = Astro.url.pathname.replace(/\/$/, '');
+const isCurrent = (href: string) => path === href.split(/[?#]/)[0];
+---
+<div class="announce">
+  <a href="/models/aurora-3-pro"><b>NEW</b> Aurora 3 Pro is now live, with a 1M token context →</a>
+</div>
+<header class="header">
+  <div class="header-bar">
+    <Logo />
+    <nav id="nav" aria-label="Main" data-lenis-prevent>
+      {menu.map((entry, i) => entry.groups ? (
+        <div class="drop">
+          <button type="button" class="nav-link" aria-expanded="false" aria-controls={`panel-${i}`}>
+            {entry.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+          </button>
+          <div class:list={['panel', { wide: entry.groups.length > 1 }]} id={`panel-${i}`}>
+            {entry.groups.map((g) => (
+              <div>
+                <p class="panel-title">{g.title}</p>
+                {g.items.map((item) => (
+                  <a href={item.href} aria-current={isCurrent(item.href!) && !item.href!.includes('?') ? 'page' : undefined}>
+                    <strong>{item.label}</strong><span>{item.text}</span>
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <a class="nav-link" href={entry.href} aria-current={isCurrent(entry.href!) ? 'page' : undefined}>{entry.label}</a>
+      ))}
+      <a class="nav-link nav-sales" href="/contact-sales">Contact sales</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-small btn-ghost header-sales" href="/contact-sales">Contact sales</a>
+      <a class="btn btn-small" href="/get-api-key">Get API key</a>
+      <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<script>
+  const header = document.querySelector<HTMLElement>('.header')!;
+  const menuButton = header.querySelector<HTMLButtonElement>('.menu')!;
+  const drops = [...header.querySelectorAll<HTMLElement>('.drop')];
+  const desktop = matchMedia('(min-width: 1181px) and (hover: hover)');
+  // The dropdown opened by click or keyboard stays open when the pointer leaves.
+  let pinned: HTMLElement | null = null;
+
+  const set = (drop: HTMLElement, open: boolean) => {
+    drop.classList.toggle('open', open);
+    drop.querySelector('button')!.setAttribute('aria-expanded', String(open));
+    if (!open && pinned === drop) pinned = null;
+  };
+  const closeOthers = (keep?: HTMLElement) => drops.forEach((d) => d !== keep && set(d, false));
+
+  drops.forEach((drop) => {
+    let timer = 0;
+    drop.addEventListener('mouseenter', () => {
+      clearTimeout(timer);
+      if (!desktop.matches) return;
+      closeOthers(drop);
+      set(drop, true);
+    });
+    drop.addEventListener('mouseleave', () => {
+      if (desktop.matches && pinned !== drop) timer = window.setTimeout(() => set(drop, false), 150);
+    });
+    drop.querySelector('button')!.addEventListener('click', () => {
+      const open = pinned !== drop;
+      closeOthers(drop);
+      set(drop, open);
+      pinned = open ? drop : null;
+    });
+    drop.addEventListener('focusout', (e) => {
+      if (desktop.matches && e.relatedTarget && !drop.contains(e.relatedTarget as Node)) set(drop, false);
+    });
+  });
+
+  menuButton.addEventListener('click', () => {
+    const open = header.classList.toggle('open');
+    menuButton.setAttribute('aria-expanded', String(open));
+    if (!open) closeOthers();
+  });
+  document.addEventListener('click', (e) => {
+    if (!header.contains(e.target as Node)) closeOthers();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const current = drops.find((d) => d.classList.contains('open'));
+    if (current?.contains(document.activeElement)) current.querySelector('button')!.focus();
+    closeOthers();
+  });
+</script>

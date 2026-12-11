@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+---
+<a class="logo" href="/">
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+    <rect width="32" height="32" rx="8" fill="var(--ink)" />
+    <path d="M7 16h6m0 0c4 0 3-8 8-8h2m-10 8c4 0 3 8 8 8h2m-10-8h10" fill="none" stroke="var(--primary-soft)" stroke-width="2.4" stroke-linecap="round" />
+    <circle cx="25" cy="8" r="2.4" fill="var(--accent)" />
+    <circle cx="25" cy="16" r="2.4" fill="var(--sky)" />
+    <circle cx="25" cy="24" r="2.4" fill="var(--primary-soft)" />
+  </svg>
+  <span>{site.name}</span>
+</a>
