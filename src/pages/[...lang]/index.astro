@@ -1,0 +1,190 @@
+---
+import Base from '../../layouts/Base.astro';
+import HeroArt from '../../components/HeroArt.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import TrustedBy from '../../components/TrustedBy.astro';
+import Failover from '../../components/Failover.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import { models, providers, categories, samples, money, contextLabel } from '../../data/models';
+import { site, stats } from '../../data/site';
+import { i18n, langPaths } from '../../i18n';
+
+const spotlight = models.find((m) => m.slug === 'aurora-3-pro')!;
+// Featured models first, so the "All" tab opens on them.
+const showcase = [...models].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+
+const benefits = [
+  { title: 'One API, every model', text: 'Switch between companies and model types by changing a single string. No new SDK or contract.', icon: 'M4 12h6m0 0c4 0 3-7 8-7h2m-10 7c4 0 3 7 8 7h2m-10-7h10' },
+  { title: 'Automatic failover', text: 'If a provider is slow or down, requests move to a healthy route without retry code on your side.', icon: 'M20 11a8 8 0 0 0-15-3m0-4v4h4M4 13a8 8 0 0 0 15 3m0 4v-4h-4' },
+  { title: 'Transparent pricing', text: 'Per-model rates are listed up front. Pay only for what you use, with budgets and alerts.', icon: 'M12 3v18M16 7H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7' },
+  { title: 'Fast by default', text: 'Streaming responses and region-aware routing keep time to first token low.', icon: 'M13 3 5 14h6l-1 7 9-12h-6z' },
+  { title: 'Your data stays yours', text: 'Choose which providers may receive your prompts and turn on zero data retention.', icon: 'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zM9 12l2 2 4-4' },
+  { title: 'Usage in one place', text: 'Requests, tokens and spend for every model and teammate, in a single dashboard.', icon: 'M4 20V10m6 10V4m6 16v-7m4 7H2' },
+];
+const { lang, t, l } = i18n(Astro.url);
+export const getStaticPaths = () => langPaths;
+---
+<Base>
+  <section class="hero">
+    <div class="hero-bg" data-parallax="0.35" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>{t('Every leading AI model.')} <span>{t('One simple API.')}</span></h1>
+        <p class="lead">{t('{name} is where AI companies launch their models and developers put them to work: compare, call and scale from one account.', { name: site.name })}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={l('/get-api-key')}>{t('Get API key')}</a>
+          <a class="btn btn-ghost" href={l('/models')}>{t('Explore models')}</a>
+        </div>
+      </div>
+      <div class="hero-visual" data-parallax="0.18"><HeroArt /></div>
+    </div>
+    <div class="wrap">
+      <div class="stats" data-reveal>
+        {stats.map((s) => <div><strong>{s.value}</strong><span>{t(s.label)}</span></div>)}
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <TrustedBy />
+  </div>
+
+  <section class="section tinted" id="showcase">
+    <div class="wrap">
+      <div class="section-head split-head" data-reveal>
+        <div>
+          <span class="label">{t('Model library')}</span>
+          <h2>{t('Find the right model for the job')}</h2>
+          <p class="lead">{t('Text, code, image, video, voice and retrieval, ready to call.')}</p>
+        </div>
+        <a class="btn btn-ghost" href={l('/models')}>{t('Browse all {n} models', { n: models.length })}</a>
+      </div>
+      <div class="chips" role="group" aria-label={t('Filter by type')}>
+        {['All', ...categories].map((c, i) => <button type="button" class="chip" data-tab={c} aria-pressed={i === 0 ? 'true' : 'false'}>{t(c)}</button>)}
+      </div>
+      <div class="grid cols-3" id="showcase-grid">
+        {showcase.map((m) => <ModelCard model={m} />)}
+      </div>
+      <ul class="partners" aria-label={t('Models from')} data-reveal>
+        <li>{t('Models from')}</li>
+        {providers.map((p) => <li>{p.name}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="spotlight">
+    <div class="wrap spotlight" data-reveal>
+      <div class="orb orb-spot" data-parallax="-0.2" aria-hidden="true"></div>
+      <div>
+        <span class="label">{t('Partner spotlight')} · Aurora Labs</span>
+        <h2>{spotlight.name}</h2>
+        <p>{t(spotlight.summary)} {t('Reads whole codebases and contracts in a single request.')}</p>
+        <div class="actions">
+          <a class="btn" href={l(`/models/${spotlight.slug}`)}>{t('Try {name}', { name: spotlight.name })}</a>
+          <a class="btn btn-ghost" href={l('/partners')}>{t('Feature your model')}</a>
+        </div>
+      </div>
+      <dl data-parallax="-0.08">
+        <div><dt>{t('Context window')}</dt><dd>{contextLabel(spotlight.context)}</dd></div>
+        <div><dt>{t('Output speed')}</dt><dd>{t(spotlight.speed)}</dd></div>
+        <div><dt>{t('Input / 1M')}</dt><dd>{money(spotlight.input)}</dd></div>
+        <div><dt>{t('Output / 1M')}</dt><dd>{money(spotlight.output!)}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head center" data-reveal>
+        <span class="label">{t('Why {name}', { name: site.name })}</span>
+        <h2>{t('Built for production, not just demos')}</h2>
+      </div>
+      <div class="grid cols-3">
+        {benefits.map((b) => (
+          <div class="card" data-reveal>
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.icon} /></svg></div>
+            <h3>{t(b.title)}</h3>
+            <p class="muted">{t(b.text)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark" id="reliability">
+    <div class="orb orb-dark" data-parallax="-0.2" aria-hidden="true"></div>
+    <div class="wrap two-col reliability">
+      <div data-reveal><Failover /></div>
+      <div data-reveal>
+        <span class="label">{t('Reliability')}</span>
+        <h2 style="margin-top:18px">{t("Stay online when a provider doesn't")}</h2>
+        <p class="lead">{t('Outages and rate limits happen. {name} spots a failing route and sends the request to a healthy one, so your app keeps answering.', { name: site.name })}</p>
+        <ul class="ticks">
+          <li>{t('No retry logic to write')}</li>
+          <li>{t('Failed attempts are not billed')}</li>
+          <li>{t('Choose which providers can take over')}</li>
+        </ul>
+        <a class="btn" href={l('/developers#errors')}>{t('See how errors are handled')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head center" data-reveal>
+        <span class="label">{t('How it works')}</span>
+        <h2>{t('Three steps to go live')}</h2>
+      </div>
+      <div class="grid cols-3">
+        <div class="card" data-reveal><span class="step">01</span><h3>{t('Create your key')}</h3><p class="muted">{t('Sign up and generate an API key. No subscription needed.')}</p></div>
+        <div class="card" data-reveal><span class="step">02</span><h3>{t('Pick a model')}</h3><p class="muted">{t('Compare price, speed and context, then copy the model ID.')}</p></div>
+        <div class="card" data-reveal><span class="step">03</span><h3>{t('Ship and monitor')}</h3><p class="muted">{t('Send requests, set budgets and watch usage in real time.')}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark">
+    <div class="orb orb-dark" data-parallax="-0.25" aria-hidden="true"></div>
+    <div class="wrap two-col">
+      <div data-reveal>
+        <span class="label">{t('Developers')}</span>
+        <h2 style="margin-top:18px">{t('Your first request in minutes')}</h2>
+        <ul class="ticks">
+          <li>{t('OpenAI-compatible endpoints')}</li>
+          <li>{t('Python and TypeScript SDKs')}</li>
+          <li>{t('Streaming, tool calling and JSON mode')}</li>
+        </ul>
+        <a class="btn" href={l('/developers')}>{t('Read the quickstart')}</a>
+      </div>
+      <div data-reveal><CodeTabs samples={samples(spotlight)} /></div>
+    </div>
+  </section>
+
+  <section class="section tinted center cta">
+    <div class="orb orb-left" data-parallax="-0.2" aria-hidden="true"></div>
+    <div class="orb orb-right" data-parallax="0.25" aria-hidden="true"></div>
+    <div class="wrap" data-reveal>
+      <h2>{t('Start building today')}</h2>
+      <p class="lead">{t('Pay as you go. See every price before you send a request.')}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={l('/get-api-key')}>{t('Get API key')}</a>
+        <a class="btn btn-ghost" href={l('/pricing')}>{t('View pricing')}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
+  const cards = document.querySelectorAll<HTMLElement>('#showcase-grid .model-card');
+  const show = (tab: string) => {
+    let shown = 0;
+    cards.forEach((card) => {
+      card.hidden = !(tab === 'All' || card.dataset.category === tab) || shown >= 6;
+      if (!card.hidden) shown++;
+    });
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === tab)));
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab!)));
+  show('All');
+</script>

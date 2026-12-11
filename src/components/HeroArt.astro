@@ -1,5 +1,7 @@
 ---
 // One request fanning out to several models.
+import { i18n } from '../i18n';
+const { t } = i18n(Astro.url);
 const nodes = [
   { y: 70, name: 'Aurora 3 Pro', kind: 'REASONING', fill: 'var(--primary)' },
   { y: 190, name: 'Kestrel Flash', kind: 'LOW LATENCY', fill: 'var(--sky)' },
@@ -7,7 +9,7 @@ const nodes = [
 ];
 const wire = (y: number) => `M170 200 C 260 200, 260 ${y + 26}, 340 ${y + 26}`;
 ---
-<svg class="hero-art" viewBox="0 0 560 420" role="img" aria-label="One API request routed to several AI models">
+<svg class="hero-art" viewBox="0 0 560 420" role="img" aria-label={t('One API request routed to several AI models')}>
   <defs>
     <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" style="stop-color: var(--sky)" stop-opacity=".9" />
@@ -23,7 +25,7 @@ const wire = (y: number) => `M170 200 C 260 200, 260 ${y + 26}, 340 ${y + 26}`;
   <g class="float">
     <circle cx="120" cy="224" r="92" fill="var(--accent)" opacity=".22" />
     <circle cx="106" cy="200" r="84" fill="url(#disc)" />
-    <text x="106" y="197" class="art-title" text-anchor="middle">One API</text>
+    <text x="106" y="197" class="art-title" text-anchor="middle">{t('One API')}</text>
     <text x="106" y="220" class="art-sub" text-anchor="middle">/v1</text>
   </g>
   {nodes.map((n) => (
@@ -31,7 +33,7 @@ const wire = (y: number) => `M170 200 C 260 200, 260 ${y + 26}, 340 ${y + 26}`;
       <rect x="340" y={n.y - 4} width="204" height="60" rx="8" class="node" />
       <rect x="354" y={n.y + 10} width="32" height="32" rx="6" fill={n.fill} />
       <text x="398" y={n.y + 23} class="node-name">{n.name}</text>
-      <text x="398" y={n.y + 41} class="node-kind">{n.kind}</text>
+      <text x="398" y={n.y + 41} class="node-kind">{t(n.kind)}</text>
     </g>
   ))}
 </svg>

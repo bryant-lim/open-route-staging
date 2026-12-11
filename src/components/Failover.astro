@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import { i18n } from '../i18n';
 
 // Each row is a timeline. Neutral provider names on purpose: a partner company
 // should never be shown failing on the client's own marketing page.
@@ -21,26 +22,27 @@ const events = [
 const last = events[events.length - 1];
 const slots = Array.from({ length: SLOTS }, (_, i) => i);
 const stateAt = (spans: Span[], i: number) => spans.find(([a, b]) => i >= a && i < b)?.[2] ?? 'idle';
+const { lang, t, l } = i18n(Astro.url);
 ---
-<div class="failover" data-failover data-events={JSON.stringify(events)}>
+<div class="failover" data-failover data-events={JSON.stringify(events.map((e) => ({ ...e, text: t(e.text) })))}>
   <div class="fo-head">
-    <span>Providers</span>
-    <button type="button" class="fo-toggle" hidden>Pause</button>
+    <span>{t('Providers')}</span>
+    <button type="button" class="fo-toggle" hidden data-pause={t('Pause')} data-play={t('Play')}>{t('Pause')}</button>
   </div>
   <div class="fo-body">
     {rows.map((row, r) => (
       <div class:list={['fo-row', { active: r === last.active }]} data-row>
-        <p>{row.name}<i aria-hidden="true"></i></p>
+        <p>{t(row.name)}<i aria-hidden="true"></i></p>
         <div class="fo-cells" aria-hidden="true">
           {slots.map((i) => <b class={stateAt(row.spans, i)}></b>)}
         </div>
       </div>
     ))}
     <div class="fo-row fo-through">
-      <p>Through {site.name}</p>
+      <p>{t('Through {name}', { name: site.name })}</p>
       <div class="fo-cells" aria-hidden="true">{slots.map(() => <b class="ok"></b>)}</div>
     </div>
-    <p class="fo-status" data-tone={last.tone}><i aria-hidden="true"></i><span>{last.text}</span></p>
+    <p class="fo-status" data-tone={last.tone}><i aria-hidden="true"></i><span>{t(last.text)}</span></p>
   </div>
 </div>
 
@@ -83,7 +85,7 @@ const stateAt = (spans: Span[], i: number) => spans.find(([a, b]) => i >= a && i
     toggle.hidden = false;
     toggle.addEventListener('click', () => {
       paused = !paused;
-      toggle.textContent = paused ? 'Play' : 'Pause';
+      toggle.textContent = paused ? toggle.dataset.play! : toggle.dataset.pause!;
       run();
     });
     new IntersectionObserver(

@@ -1,26 +1,29 @@
 ---
 import Logo from './Logo.astro';
 import { site } from '../data/site';
+import { i18n } from '../i18n';
+const { t, l } = i18n(Astro.url);
 const cols = [
   { title: 'Product', links: [['Models', '/models'], ['Pricing', '/pricing'], ['Get API key', '/get-api-key'], ['Contact sales', '/contact-sales']] },
   { title: 'Developers', links: [['Quickstart', '/developers#quickstart'], ['API reference', '/developers#reference'], ['Errors & limits', '/developers#errors']] },
   { title: 'Partners', links: [['List your model', '/partners'], ['Partner packages', '/partners#packages'], ['Featured spotlight', '/#spotlight']] },
+  { title: 'Account', links: [['Sign in', '/sign-in'], ['Create account', '/sign-up']] },
 ];
 ---
 <footer class="footer">
   <div class="wrap footer-grid">
     <div>
       <Logo />
-      <p>{site.description}</p>
+      <p>{t(site.description)}</p>
     </div>
     {cols.map((c) => (
       <div>
-        <h2>{c.title}</h2>
-        <ul>{c.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+        <h2>{t(c.title)}</h2>
+        <ul>{c.links.map(([label, href]) => <li><a href={l(href)}>{t(label)}</a></li>)}</ul>
       </div>
     ))}
   </div>
   <div class="wrap footer-note">
-    © 2026 {site.name}. Staging preview: companies, models, prices and statistics are sample data.
+    {t('© 2026 {name}. Staging preview: companies, models, prices and statistics are sample data.', { name: site.name })}
   </div>
 </footer>

@@ -1,0 +1,84 @@
+---
+// Demo only. The fields have no `name`, so a browser has nothing to submit,
+// and nothing is stored. Replace with a real identity provider before launch.
+import { i18n } from '../i18n';
+import { site } from '../data/site';
+interface Props { mode: 'sign-in' | 'sign-up' }
+const { t, l } = i18n(Astro.url);
+const signUp = Astro.props.mode === 'sign-up';
+const perks = ['One key for every model', 'Pay only for what you use', 'Budgets and usage in one place'];
+---
+<section class="page-head auth">
+  <div class="wrap auth-grid">
+    <div class="auth-side">
+      <h1>{t(signUp ? 'Create your account' : 'Welcome back')}</h1>
+      <p class="lead">{t('Compare and call models from leading AI companies with {name}.', { name: site.name })}</p>
+      <ul class="ticks">{perks.map((p) => <li>{t(p)}</li>)}</ul>
+    </div>
+
+    <div class="card auth-card">
+      <p class="notice">{t('Demo page: nothing is sent or stored. Please do not enter a real password.')}</p>
+      <div class="social">
+        <button type="button" class="btn btn-ghost" data-demo>{t('Continue with Google')}</button>
+        <button type="button" class="btn btn-ghost" data-demo>{t('Continue with GitHub')}</button>
+      </div>
+      <p class="or"><span>{t('or')}</span></p>
+      <form class="form" method="post" id="auth-form">
+        {signUp && <label>{t('Full name')} <input required autocomplete="off" /></label>}
+        <label>{t('Email')} <input type="email" required autocomplete="off" /></label>
+        <label>{t('Password')} <input type="password" required minlength="8" autocomplete="off" /></label>
+        {signUp ? (
+          <label class="check"><input type="checkbox" required /> <span>{t('I agree to the terms and privacy policy')}</span></label>
+        ) : (
+          <div class="between">
+            <label class="check"><input type="checkbox" /> <span>{t('Remember me')}</span></label>
+            <button type="button" class="link" data-demo>{t('Forgot password?')}</button>
+          </div>
+        )}
+        <button class="btn btn-primary" type="submit" disabled>{t(signUp ? 'Create account' : 'Sign in')}</button>
+      </form>
+      <p class="notice" id="auth-done" role="status" hidden>
+        {t('This is a preview, so no account was used.')} <a href={l('/get-api-key')}>{t('Try the demo API key')}</a>
+      </p>
+      <p class="switch">
+        {t(signUp ? 'Already have an account?' : 'New here?')}
+        <a href={l(signUp ? '/sign-in' : '/sign-up')}>{t(signUp ? 'Sign in' : 'Create account')}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#auth-form')!;
+  const done = document.querySelector<HTMLElement>('#auth-done')!;
+  const finish = () => {
+    form.reset();
+    done.hidden = false;
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    finish();
+  });
+  document.querySelectorAll('[data-demo]').forEach((b) => b.addEventListener('click', finish));
+  // Enabled only once the handler above is in place.
+  form.querySelector<HTMLButtonElement>('[type="submit"]')!.disabled = false;
+</script>
+
+<style>
+  .auth { padding-bottom: 96px; }
+  .auth-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 56px; align-items: start; }
+  .auth-card { display: grid; gap: 16px; }
+  .auth-card p { margin: 0; }
+  .social { display: grid; gap: 10px; }
+  .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 0.85rem; }
+  .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .check { display: flex !important; align-items: center; gap: 8px; font-weight: 400 !important; }
+  .check input { min-height: 0; width: 16px; height: 16px; accent-color: var(--primary); }
+  .between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .link { font: inherit; font-size: 0.92rem; background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; text-decoration: underline; }
+  .switch { text-align: center; color: var(--muted); font-size: 0.95rem; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  @media (max-width: 860px) {
+    .auth-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  }
+</style>

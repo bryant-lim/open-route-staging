@@ -1,13 +1,15 @@
 ---
+import { i18n } from '../i18n';
 interface Props { samples: { label: string; code: string }[] }
 const { samples } = Astro.props;
+const { lang, t, l } = i18n(Astro.url);
 ---
 <div class="code" data-code>
   <div class="code-bar">
     <div class="code-tabs">
       {samples.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>)}
     </div>
-    <button type="button" class="copy">Copy</button>
+    <button type="button" class="copy" data-copy={t('Copy')} data-copied={t('Copied')} data-fail={t('Select to copy')}>{t('Copy')}</button>
   </div>
   {samples.map((s, i) => <pre hidden={i !== 0}><code>{s.code}</code></pre>)}
 </div>
@@ -26,11 +28,11 @@ const { samples } = Astro.props;
       const visible = [...panes].find((p) => !p.hidden)!;
       try {
         await navigator.clipboard.writeText(visible.textContent ?? '');
-        copy.textContent = 'Copied';
+        copy.textContent = copy.dataset.copied!;
       } catch {
-        copy.textContent = 'Select to copy';
+        copy.textContent = copy.dataset.fail!;
       }
-      setTimeout(() => (copy.textContent = 'Copy'), 1500);
+      setTimeout(() => (copy.textContent = copy.dataset.copy!), 1500);
     });
   });
 </script>

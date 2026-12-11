@@ -1,6 +1,7 @@
 ---
-import Base from '../layouts/Base.astro';
-import { models, categories, providerOf, money } from '../data/models';
+import Base from '../../layouts/Base.astro';
+import { models, categories, providerOf, money } from '../../data/models';
+import { i18n, langPaths } from '../../i18n';
 
 const plans = [
   { name: 'Pay as you go', price: '$0', note: '/ month', text: 'For prototypes and small apps.', items: ['All models', 'Pay per use at listed rates', '60 requests per minute', 'Community support'], cta: 'Get API key', href: '/get-api-key' },
@@ -14,13 +15,15 @@ const faqs = [
   ['Do I pay for failed requests?', 'No. Requests that return an error from the platform or provider are not charged.'],
   ['Can I set a spending limit?', 'Yes. Set a monthly budget with alerts, and requests stop when the limit is reached.'],
 ];
+const { lang, t, l } = i18n(Astro.url);
+export const getStaticPaths = () => langPaths;
 ---
-<Base title="Pricing" description="Plans and per-model rates.">
+<Base title={t('Pricing')} description={t('Plans and per-model rates.')}>
   <section class="page-head center">
     <div class="wrap">
-      <span class="label">Pricing</span>
-      <h1>Simple, usage-based pricing</h1>
-      <p class="lead">Start free, pay for what you use, and upgrade when you need more headroom.</p>
+      <span class="label">{t('Pricing')}</span>
+      <h1>{t('Simple, usage-based pricing')}</h1>
+      <p class="lead">{t('Start free, pay for what you use, and upgrade when you need more headroom.')}</p>
     </div>
   </section>
 
@@ -28,11 +31,11 @@ const faqs = [
     <div class="grid cols-3">
       {plans.map((p) => (
         <div class:list={['card', 'plan', { highlight: p.highlight }]} data-reveal>
-          <h2 style="font-size:1.25rem">{p.name}</h2>
-          <p class="muted">{p.text}</p>
-          <p class="price">{p.price} <small>{p.note}</small></p>
-          <ul class="ticks">{p.items.map((i) => <li>{i}</li>)}</ul>
-          <a class:list={['btn', p.highlight ? 'btn-primary' : 'btn-ghost']} href={p.href}>{p.cta}</a>
+          <h2 style="font-size:1.25rem">{t(p.name)}</h2>
+          <p class="muted">{t(p.text)}</p>
+          <p class="price">{t(p.price)} <small>{p.note && t(p.note)}</small></p>
+          <ul class="ticks">{p.items.map((i) => <li>{t(i)}</li>)}</ul>
+          <a class:list={['btn', p.highlight ? 'btn-primary' : 'btn-ghost']} href={l(p.href)}>{t(p.cta)}</a>
         </div>
       ))}
     </div>
@@ -40,22 +43,22 @@ const faqs = [
 
   <section class="section">
     <div class="wrap">
-      <h2 data-reveal>Model rates</h2>
-      <div class="chips" role="group" aria-label="Model type">
-        {categories.map((c, i) => <button type="button" class="chip" data-rate={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
+      <h2 data-reveal>{t('Model rates')}</h2>
+      <div class="chips" role="group" aria-label={t('Model type')}>
+        {categories.map((c, i) => <button type="button" class="chip" data-rate={c} aria-pressed={i === 0 ? 'true' : 'false'}>{t(c)}</button>)}
       </div>
       {categories.map((c, i) => (
         <div class="table-wrap" data-table={c} hidden={i !== 0}>
           <table>
-            <thead><tr><th>Model</th><th>Company</th><th>Input</th><th>Output</th><th>Unit</th></tr></thead>
+            <thead><tr><th>{t('Model')}</th><th>{t('Company')}</th><th>{t('Input')}</th><th>{t('Output')}</th><th>{t('Unit')}</th></tr></thead>
             <tbody>
               {models.filter((m) => m.category === c).map((m) => (
                 <tr>
-                  <th scope="row"><a href={`/models/${m.slug}`}>{m.name}</a></th>
+                  <th scope="row"><a href={l(`/models/${m.slug}`)}>{m.name}</a></th>
                   <td>{providerOf(m).name}</td>
                   <td>{money(m.input)}</td>
                   <td>{m.output !== undefined ? money(m.output) : '—'}</td>
-                  <td class="muted">per {m.unit}</td>
+                  <td class="muted">{t(`per ${m.unit}`)}</td>
                 </tr>
               ))}
             </tbody>
@@ -66,8 +69,8 @@ const faqs = [
   </section>
 
   <section class="narrow" style="padding-bottom:96px">
-    <h2 data-reveal>Questions</h2>
-    {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    <h2 data-reveal>{t('Questions')}</h2>
+    {faqs.map(([q, a]) => <details><summary>{t(q)}</summary><p>{t(a)}</p></details>)}
   </section>
 </Base>
 

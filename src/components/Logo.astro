@@ -1,7 +1,9 @@
 ---
 import { site } from '../data/site';
+import { i18n } from '../i18n';
+const { l } = i18n(Astro.url);
 ---
-<a class="logo" href="/">
+<a class="logo" href={l('/')}>
   <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
     <rect width="32" height="32" rx="8" fill="var(--ink)" />
     <path d="M7 16h6m0 0c4 0 3-8 8-8h2m-10 8c4 0 3 8 8 8h2m-10-8h10" fill="none" stroke="var(--primary-soft)" stroke-width="2.4" stroke-linecap="round" />

@@ -1,10 +1,12 @@
 // Everything the client is likely to rename lives here.
 export const site = {
-  name: 'OpenRoute',
+  name: 'ConsolidAI',
+  // Package name shown in install and code samples.
+  sdk: 'consolidai',
   tagline: 'The marketplace for AI models',
   description: 'Discover, compare and call models from leading AI companies through one API.',
-  apiBase: 'https://api.openroute.example/v1',
-  keyEnv: 'OPENROUTE_API_KEY',
+  apiBase: 'https://api.consolidai.example/v1',
+  keyEnv: 'CONSOLIDAI_API_KEY',
   // Set to false to hide the colour picker once the client has chosen a palette.
   showThemePicker: true,
 };

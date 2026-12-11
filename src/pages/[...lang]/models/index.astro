@@ -1,36 +1,39 @@
 ---
-import Base from '../../layouts/Base.astro';
-import ModelCard from '../../components/ModelCard.astro';
-import { models, providers, categories } from '../../data/models';
+import Base from '../../../layouts/Base.astro';
+import ModelCard from '../../../components/ModelCard.astro';
+import { models, providers, categories } from '../../../data/models';
+import { i18n, langPaths } from '../../../i18n';
+const { lang, t, l } = i18n(Astro.url);
+export const getStaticPaths = () => langPaths;
 ---
-<Base title="Models" description="Browse every model by type, company and price.">
+<Base title={t('Models')} description={t('Browse every model by type, company and price.')}>
   <section class="page-head">
     <div class="wrap">
-      <span class="label">Model library</span>
-      <h1>Models</h1>
-      <p class="lead">Search, filter and compare models from every partner.</p>
+      <span class="label">{t('Model library')}</span>
+      <h1>{t('Models')}</h1>
+      <p class="lead">{t('Search, filter and compare models from every partner.')}</p>
     </div>
   </section>
   <section class="wrap" style="padding-bottom:96px">
     <div class="filters">
-      <input type="search" id="q" placeholder="Search models, companies or features" aria-label="Search models" />
-      <select id="provider" aria-label="Company">
-        <option value="">All companies</option>
+      <input type="search" id="q" placeholder={t('Search models, companies or features')} aria-label={t('Search models')} />
+      <select id="provider" aria-label={t('Company')}>
+        <option value="">{t('All companies')}</option>
         {providers.map((p) => <option value={p.id}>{p.name}</option>)}
       </select>
-      <select id="sort" aria-label="Sort">
-        <option value="new">Newest first</option>
-        <option value="price">Lowest input price</option>
+      <select id="sort" aria-label={t('Sort')}>
+        <option value="new">{t('Newest first')}</option>
+        <option value="price">{t('Lowest input price')}</option>
       </select>
     </div>
-    <div class="chips" role="group" aria-label="Filter by type">
-      {['All', ...categories].map((c, i) => <button type="button" class="chip" data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
+    <div class="chips" role="group" aria-label={t('Filter by type')}>
+      {['All', ...categories].map((c, i) => <button type="button" class="chip" data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'}>{t(c)}</button>)}
     </div>
-    <p class="muted" id="count" role="status">{models.length} models</p>
+    <p class="muted" id="count" role="status" data-one={t('{n} model')} data-many={t('{n} models')}>{t('{n} models', { n: models.length })}</p>
     <div class="grid cols-3" id="grid">
       {[...models].sort((a, b) => b.released.localeCompare(a.released)).map((m) => <ModelCard model={m} />)}
     </div>
-    <p class="notice" id="empty" hidden>No models match. Try a different search or filter.</p>
+    <p class="notice" id="empty" hidden>{t('No models match. Try a different search or filter.')}</p>
   </section>
 </Base>
 
@@ -62,7 +65,8 @@ import { models, providers, categories } from '../../data/models';
       )
       .forEach((c) => grid.append(c));
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === category)));
-    document.querySelector('#count')!.textContent = `${shown} model${shown === 1 ? '' : 's'}`;
+    const count = document.querySelector<HTMLElement>('#count')!;
+    count.textContent = (shown === 1 ? count.dataset.one! : count.dataset.many!).replace('{n}', String(shown));
     document.querySelector<HTMLElement>('#empty')!.hidden = shown > 0;
   }
 

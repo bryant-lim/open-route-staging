@@ -99,9 +99,9 @@ export function samples(m: Model) {
     {
       label: 'Python',
       code: [
-        `from openroute import OpenRoute`,
+        `from ${site.sdk} import ${site.name}`,
         ``,
-        `client = OpenRoute()  # reads ${site.keyEnv}`,
+        `client = ${site.name}()  # reads ${site.keyEnv}`,
         ``,
         `response = client.${method}(`,
         `    model="${id}",`,
@@ -114,9 +114,9 @@ export function samples(m: Model) {
     {
       label: 'TypeScript',
       code: [
-        `import OpenRoute from 'openroute';`,
+        `import ${site.name} from '${site.sdk}';`,
         ``,
-        `const client = new OpenRoute(); // reads ${site.keyEnv}`,
+        `const client = new ${site.name}(); // reads ${site.keyEnv}`,
         ``,
         `const response = await client.${method}({`,
         `  model: '${id}',`,

@@ -6,14 +6,16 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import { site, themes } from '../data/site';
+import { i18n } from '../i18n';
 
 interface Props { title?: string; description?: string }
-const { title, description = site.description } = Astro.props;
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
-const themeIds = themes.map((t) => t.id);
+const { lang, t } = i18n(Astro.url);
+const { title, description = t(site.description) } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${t(site.tagline)}`;
+const themeIds = themes.map((theme) => theme.id);
 ---
 <!doctype html>
-<html lang="en" data-theme="iris">
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'} data-theme="iris">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,7 +45,7 @@ const themeIds = themes.map((t) => t.id);
     </script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{t('Skip to content')}</a>
     <Header />
     <main id="main"><slot /></main>
     <Footer />

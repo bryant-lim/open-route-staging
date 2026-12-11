@@ -1,28 +1,32 @@
 ---
 import Logo from './Logo.astro';
 import { menu } from '../data/menu';
-const path = Astro.url.pathname.replace(/\/$/, '');
-const isCurrent = (href: string) => path === href.split(/[?#]/)[0];
+import { i18n } from '../i18n';
+const { lang, t, l, path } = i18n(Astro.url);
+const current = path.replace(/\/$/, '');
+const isCurrent = (href: string) => current === href.split(/[?#]/)[0];
+// The same page in the other language.
+const otherHref = lang === 'zh' ? path : `/zh${path}`;
 ---
 <div class="announce">
-  <a href="/models/aurora-3-pro"><b>NEW</b> Aurora 3 Pro is now live, with a 1M token context →</a>
+  <a href={l('/models/aurora-3-pro')}><b>{t('NEW')}</b> {t('Aurora 3 Pro is now live, with a 1M token context →')}</a>
 </div>
 <header class="header">
   <div class="header-bar">
     <Logo />
-    <nav id="nav" aria-label="Main" data-lenis-prevent>
+    <nav id="nav" aria-label={t('Main')} data-lenis-prevent>
       {menu.map((entry, i) => entry.groups ? (
         <div class="drop">
           <button type="button" class="nav-link" aria-expanded="false" aria-controls={`panel-${i}`}>
-            {entry.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+            {t(entry.label)}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
           </button>
           <div class:list={['panel', { wide: entry.groups.length > 1 }]} id={`panel-${i}`}>
             {entry.groups.map((g) => (
               <div>
-                <p class="panel-title">{g.title}</p>
+                <p class="panel-title">{t(g.title)}</p>
                 {g.items.map((item) => (
-                  <a href={item.href} aria-current={isCurrent(item.href!) && !item.href!.includes('?') ? 'page' : undefined}>
-                    <strong>{item.label}</strong><span>{item.text}</span>
+                  <a href={l(item.href!)} aria-current={isCurrent(item.href!) && !item.href!.includes('?') ? 'page' : undefined}>
+                    <strong>{t(item.label)}</strong><span>{t(item.text)}</span>
                   </a>
                 ))}
               </div>
@@ -30,14 +34,22 @@ const isCurrent = (href: string) => path === href.split(/[?#]/)[0];
           </div>
         </div>
       ) : (
-        <a class="nav-link" href={entry.href} aria-current={isCurrent(entry.href!) ? 'page' : undefined}>{entry.label}</a>
+        <a class="nav-link" href={l(entry.href!)} aria-current={isCurrent(entry.href!) ? 'page' : undefined}>{t(entry.label)}</a>
       ))}
-      <a class="nav-link nav-sales" href="/contact-sales">Contact sales</a>
+      <a class="nav-link nav-extra" href={l('/sign-in')}>{t('Sign in')}</a>
+      <a class="nav-link nav-extra" href={l('/contact-sales')}>{t('Contact sales')}</a>
+      <a class="nav-link nav-extra" href={l('/get-api-key')}>{t('Get API key')}</a>
     </nav>
     <div class="header-actions">
-      <a class="btn btn-small btn-ghost header-sales" href="/contact-sales">Contact sales</a>
-      <a class="btn btn-small" href="/get-api-key">Get API key</a>
-      <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu">
+      <a class="lang" href={otherHref} hreflang={lang === 'zh' ? 'en' : 'zh-CN'} lang={lang === 'zh' ? 'en' : 'zh-CN'}
+        aria-label={lang === 'zh' ? 'Switch to English' : '切换到中文'}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>
+        {lang === 'zh' ? 'EN' : '中文'}
+      </a>
+      <a class="signin" href={l('/sign-in')}>{t('Sign in')}</a>
+      <a class="btn btn-small btn-ghost header-sales" href={l('/contact-sales')}>{t('Contact sales')}</a>
+      <a class="btn btn-small header-key" href={l('/get-api-key')}>{t('Get API key')}</a>
+      <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label={t('Menu')}>
         <span></span><span></span>
       </button>
     </div>
@@ -93,5 +105,11 @@ const isCurrent = (href: string) => path === href.split(/[?#]/)[0];
     const current = drops.find((d) => d.classList.contains('open'));
     if (current?.contains(document.activeElement)) current.querySelector('button')!.focus();
     closeOthers();
+  });
+
+  // Keep filters and anchors (?type=, #section) when switching language.
+  const langLink = header.querySelector<HTMLAnchorElement>('.lang')!;
+  langLink.addEventListener('click', () => {
+    langLink.href = langLink.pathname + location.search + location.hash;
   });
 </script>

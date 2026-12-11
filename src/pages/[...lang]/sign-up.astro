@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import AuthPage from '../../components/AuthPage.astro';
+import { i18n, langPaths } from '../../i18n';
+const { t } = i18n(Astro.url);
+export const getStaticPaths = () => langPaths;
+---
+<Base title={t('Create account')}>
+  <AuthPage mode="sign-up" />
+</Base>

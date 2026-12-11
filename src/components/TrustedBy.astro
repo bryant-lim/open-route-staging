@@ -1,0 +1,44 @@
+---
+// SAMPLE LOGOS: made-up companies. Swap in real customer logos only with their permission.
+import { i18n } from '../i18n';
+const { t } = i18n(Astro.url);
+
+const brands = [
+  { name: 'Brightloom', mark: 'M4 12a8 8 0 1 1 16 0M8 12a4 4 0 1 1 8 0M3 17h18' },
+  { name: 'Quillstack', mark: 'M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4' },
+  { name: 'Harborline', mark: 'M12 3v18M5 14a7 7 0 0 0 14 0M8 7h8' },
+  { name: 'Tidewell', mark: 'M3 9c3-4 6 4 9 0s6 4 9 0M3 16c3-4 6 4 9 0s6 4 9 0' },
+  { name: 'Nimbusfield', mark: 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.5 4.5 0 0 0 1 9z' },
+  { name: 'Pixelhearth', mark: 'M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7h-7z' },
+  { name: 'Solstice Pay', mark: 'M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3' },
+  { name: 'Verdanta', mark: 'M5 19C5 9 11 5 20 4c0 10-5 16-13 15M5 20l8-9' },
+];
+---
+<div class="trusted" data-reveal>
+  <p class="trusted-title">{t('Trusted by teams building with AI')}</p>
+  <div class="marquee">
+    {[false, true].map((copy) => (
+      <ul aria-hidden={copy ? 'true' : undefined}>
+        {brands.map((b) => (
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.mark} /></svg>{b.name}</li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .trusted { padding-block: 36px 40px; }
+  .trusted-title { text-align: center; font: 500 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 22px; }
+  .marquee { display: flex; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  ul { display: flex; flex: none; margin: 0; padding: 0; list-style: none; animation: slide 36s linear infinite; }
+  .marquee:hover ul { animation-play-state: paused; }
+  li { display: flex; align-items: center; gap: 10px; padding-inline: 34px; white-space: nowrap; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; color: #777589; }
+  svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes slide { to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { mask-image: none; justify-content: center; }
+    ul { animation: none; flex: 0 1 auto; flex-wrap: wrap; justify-content: center; gap: 16px 0; }
+    ul[aria-hidden] { display: none; }
+  }
+</style>

@@ -1,23 +1,25 @@
 ---
 import { type Model, providerOf, money, contextLabel } from '../data/models';
+import { i18n } from '../i18n';
 interface Props { model: Model }
 const { model: m } = Astro.props;
 const p = providerOf(m);
+const { lang, t, l } = i18n(Astro.url);
 ---
-<a class="card model-card" href={`/models/${m.slug}`}
+<a class="card model-card" href={l(`/models/${m.slug}`)}
   data-reveal data-category={m.category} data-provider={m.provider} data-price={m.input} data-released={m.released}
-  data-search={`${m.name} ${p.name} ${m.category} ${m.tags.join(' ')}`.toLowerCase()}>
+  data-search={`${m.name} ${p.name} ${m.category} ${t(m.category)} ${m.tags.join(' ')} ${m.tags.map((tag) => t(tag)).join(' ')}`.toLowerCase()}>
   <div class="model-top">
     <span class="avatar" style={`--c:${p.color}`}>{p.name[0]}</span>
-    <span class="label">{m.category}</span>
-    {m.isNew && <span class="badge">New</span>}
+    <span class="label">{t(m.category)}</span>
+    {m.isNew && <span class="badge">{t('New')}</span>}
   </div>
   <h3>{m.name}</h3>
   <p class="by">{p.name}</p>
-  <p class="summary">{m.summary}</p>
+  <p class="summary">{t(m.summary)}</p>
   <dl>
-    <div><dt>{m.unit === '1M tokens' ? 'Input / 1M' : `Per ${m.unit}`}</dt><dd>{money(m.input)}</dd></div>
-    <div><dt>Context</dt><dd>{contextLabel(m.context)}</dd></div>
-    <div><dt>Speed</dt><dd>{m.speed}</dd></div>
+    <div><dt>{t(m.unit === '1M tokens' ? 'Input / 1M' : `Per ${m.unit}`)}</dt><dd>{money(m.input)}</dd></div>
+    <div><dt>{t('Context')}</dt><dd>{contextLabel(m.context)}</dd></div>
+    <div><dt>{t('Speed')}</dt><dd>{t(m.speed)}</dd></div>
   </dl>
 </a>

@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { i18n, langPaths } from '../../i18n';
+const { lang, t, l } = i18n(Astro.url);
+export const getStaticPaths = () => langPaths;
+---
+<Base title={t('Get API key')}>
+  <section class="page-head center">
+    <div class="wrap">
+      <span class="label">{t('Get started')}</span>
+      <h1>{t('Get your API key')}</h1>
+      <p class="lead">{t('Name your project to generate a key. No card needed.')}</p>
+    </div>
+  </section>
+  <section class="narrow" style="padding-bottom:96px;max-width:520px">
+    <p class="notice">{t('Staging demo: no account is created, nothing is sent or stored, and the key does not work.')}</p>
+    <form class="form" id="key-form">
+      <label>{t('Project name')} <input name="project" required placeholder="my-first-app" autocomplete="off" /></label>
+      <button class="btn btn-primary" type="submit">{t('Generate demo key')}</button>
+    </form>
+    <div id="result" hidden>
+      <h2 style="font-size:1.4rem;margin-top:24px">{t('Your demo key')}</h2>
+      <div class="keybox">
+        <code id="key"></code>
+        <button class="btn btn-ghost btn-small" type="button" id="copy-key" data-copy={t('Copy')} data-copied={t('Copied')} data-fail={t('Select to copy')}>{t('Copy')}</button>
+      </div>
+      <p style="margin-top:20px"><a href={l('/developers#quickstart')}>{t('Continue to the quickstart →')}</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#key-form')!;
+  const key = document.querySelector<HTMLElement>('#key')!;
+  const copy = document.querySelector<HTMLButtonElement>('#copy-key')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    key.textContent = 'demo-' + [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+    document.querySelector<HTMLElement>('#result')!.hidden = false;
+    copy.textContent = copy.dataset.copy!;
+  });
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(key.textContent!);
+      copy.textContent = copy.dataset.copied!;
+    } catch {
+      copy.textContent = copy.dataset.fail!;
+    }
+  });
+</script>

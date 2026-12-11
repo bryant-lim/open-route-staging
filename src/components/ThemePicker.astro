@@ -1,10 +1,12 @@
 ---
 import { themes } from '../data/site';
+import { i18n } from '../i18n';
+const { t } = i18n(Astro.url);
 ---
-<div class="themes" role="group" aria-label="Preview colour palette">
-  <span>Palette</span>
-  {themes.map((t) => (
-    <button type="button" data-set-theme={t.id} style={`--swatch:${t.swatch}`} aria-label={t.label} title={t.label}></button>
+<div class="themes" role="group" aria-label={t('Preview colour palette')}>
+  <span>{t('Palette')}</span>
+  {themes.map((theme) => (
+    <button type="button" data-set-theme={theme.id} style={`--swatch:${theme.swatch}`} aria-label={theme.label} title={theme.label}></button>
   ))}
 </div>
 <script>

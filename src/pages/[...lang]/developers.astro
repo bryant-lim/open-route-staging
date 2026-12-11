@@ -1,14 +1,15 @@
 ---
-import Base from '../layouts/Base.astro';
-import CodeTabs from '../components/CodeTabs.astro';
-import { models, samples, modelId } from '../data/models';
-import { site } from '../data/site';
+import Base from '../../layouts/Base.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import { models, samples, modelId } from '../../data/models';
+import { site } from '../../data/site';
+import { i18n, langPaths } from '../../i18n';
 
 const chat = models.find((m) => m.slug === 'kestrel-flash')!;
 
 const install = [
-  { label: 'Python', code: 'pip install openroute' },
-  { label: 'TypeScript', code: 'npm install openroute' },
+  { label: 'Python', code: `pip install ${site.sdk}` },
+  { label: 'TypeScript', code: `npm install ${site.sdk}` },
 ];
 const stream = [
   {
@@ -53,63 +54,66 @@ const errors = [
   ['429', 'Rate limit reached. Retry after the time in the response header.'],
   ['502', 'The model provider failed and no fallback was available.'],
 ];
+const { lang, t, l } = i18n(Astro.url);
+export const getStaticPaths = () => langPaths;
 ---
-<Base title="Developers" description="Quickstart and API reference.">
+<Base title={t('Developers')} description={t('Quickstart and API reference.')}>
   <section class="page-head">
     <div class="wrap">
-      <span class="label">Developers</span>
-      <h1>Build with one API</h1>
-      <p class="lead">Quickstart, authentication and the endpoints you need.</p>
-      <div class="actions"><a class="btn btn-primary" href="/get-api-key">Get API key</a></div>
+      <span class="label">{t('Developers')}</span>
+      <h1>{t('Build with one API')}</h1>
+      <p class="lead">{t('Quickstart, authentication and the endpoints you need.')}</p>
+      <div class="actions"><a class="btn btn-primary" href={l('/get-api-key')}>{t('Get API key')}</a></div>
     </div>
   </section>
 
   <div class="wrap docs">
-    <aside aria-label="On this page">
-      <a href="#quickstart">Quickstart</a>
-      <a href="#auth">Authentication</a>
-      <a href="#streaming">Streaming</a>
-      <a href="#reference">API reference</a>
-      <a href="#errors">Errors &amp; limits</a>
+    <aside aria-label={t('On this page')}>
+      <a href="#quickstart">{t('Quickstart')}</a>
+      <a href="#auth">{t('Authentication')}</a>
+      <a href="#streaming">{t('Streaming')}</a>
+      <a href="#reference">{t('API reference')}</a>
+      <a href="#errors">{t('Errors & limits')}</a>
     </aside>
     <div>
       <section data-reveal id="quickstart">
-        <h2>Quickstart</h2>
-        <p>1. Install the SDK.</p>
+        <h2>{t('Quickstart')}</h2>
+        <p>{t('1. Install the SDK.')}</p>
         <CodeTabs samples={install} />
-        <p style="margin-top:24px">2. Export your key.</p>
+        <p style="margin-top:24px">{t('2. Export your key.')}</p>
         <CodeTabs samples={[{ label: 'Shell', code: `export ${site.keyEnv}="your-key"` }]} />
-        <p style="margin-top:24px">3. Send a request.</p>
+        <p style="margin-top:24px">{t('3. Send a request.')}</p>
         <CodeTabs samples={samples(chat)} />
       </section>
       <section data-reveal id="auth">
-        <h2>Authentication</h2>
-        <p>Every request needs a bearer token in the <code>Authorization</code> header. The base URL is <code>{site.apiBase}</code>.</p>
-        <p class="notice">Keep keys on your server. Never ship them in browser or mobile code.</p>
+        <h2>{t('Authentication')}</h2>
+        <p>{t('Every request needs a bearer token in this header:')} <code>Authorization</code></p>
+        <p>{t('Base URL:')} <code>{site.apiBase}</code></p>
+        <p class="notice">{t('Keep keys on your server. Never ship them in browser or mobile code.')}</p>
       </section>
       <section data-reveal id="streaming">
-        <h2>Streaming</h2>
-        <p>Set <code>stream</code> to receive tokens as they are generated.</p>
+        <h2>{t('Streaming')}</h2>
+        <p>{t('Set this option to receive tokens as they are generated:')} <code>stream</code></p>
         <CodeTabs samples={stream} />
       </section>
       <section data-reveal id="reference">
-        <h2>API reference</h2>
+        <h2>{t('API reference')}</h2>
         <div class="table-wrap">
           <table style="min-width:520px">
-            <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
-            <tbody>{endpoints.map(([a, b, c]) => <tr><td>{a}</td><td><code>{b}</code></td><td>{c}</td></tr>)}</tbody>
+            <thead><tr><th>{t('Method')}</th><th>{t('Path')}</th><th>{t('Purpose')}</th></tr></thead>
+            <tbody>{endpoints.map(([a, b, c]) => <tr><td>{a}</td><td><code>{b}</code></td><td>{t(c)}</td></tr>)}</tbody>
           </table>
         </div>
       </section>
       <section data-reveal id="errors">
-        <h2>Errors and limits</h2>
+        <h2>{t('Errors and limits')}</h2>
         <div class="table-wrap">
           <table style="min-width:0">
-            <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
-            <tbody>{errors.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+            <thead><tr><th>{t('Status')}</th><th>{t('Meaning')}</th></tr></thead>
+            <tbody>{errors.map(([a, b]) => <tr><td>{a}</td><td>{t(b)}</td></tr>)}</tbody>
           </table>
         </div>
-        <p style="margin-top:16px">Rate limits depend on your <a href="/pricing">plan</a>.</p>
+        <p style="margin-top:16px"><a href={l('/pricing')}>{t('Rate limits depend on your plan.')}</a></p>
       </section>
     </div>
   </div>

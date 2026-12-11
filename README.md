@@ -2,6 +2,9 @@
 
 Staging site for an AI model marketplace, built as a static [Astro](https://astro.build) site.
 
+English pages are at `/`, Simplified Chinese at `/zh/`. English text lives in the pages;
+the build warns about any string that has no Chinese entry.
+
 ## Run locally
 
 Needs Node 24 (see `.nvmrc`).
@@ -37,6 +40,8 @@ To keep the staging link private, put Cloudflare Access in front of it.
 | --- | --- |
 | Brand name, API URL, headline stats | `src/data/site.ts` |
 | Companies, models, prices | `src/data/models.ts` |
+| Chinese text (draft, needs native review) | `src/i18n/zh.ts` |
+| "Trusted by" logos (made-up companies) | `src/components/TrustedBy.astro` |
 | Menu, sub-menus and preview pages | `src/data/menu.ts` |
 | Smooth scrolling, parallax, entrance animation | `src/scripts/motion.ts` (`data-parallax`, `data-reveal`) |
 | Colours | theme blocks at the top of `src/styles/global.css` |
@@ -56,5 +61,5 @@ Switch with the picker (bottom right) or share a link with `?theme=`.
 ## Staging limitations
 
 - Companies, models, prices and statistics are **sample data**.
-- The API key and partner enquiry forms send and store nothing.
-- There is no backend, sign-in, billing or real API.
+- Sign-in, sign-up, API key, sales and partner forms send and store nothing.
+- There is no backend, real accounts, billing or API.

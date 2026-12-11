@@ -1,0 +1,57 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ModelCard from '../../../components/ModelCard.astro';
+import { models, providerOf, modelId, samples, money, contextLabel } from '../../../data/models';
+import { i18n, langPaths } from '../../../i18n';
+
+export function getStaticPaths() {
+  return langPaths.flatMap(({ params }) => models.map((model) => ({ params: { ...params, slug: model.slug }, props: { model } })));
+}
+const { model: m } = Astro.props;
+const p = providerOf(m);
+const related = models
+  .filter((o) => o.slug !== m.slug)
+  .sort((a, b) => Number(b.category === m.category) - Number(a.category === m.category))
+  .slice(0, 3);
+const { lang, t, l } = i18n(Astro.url);
+---
+<Base title={m.name} description={t(m.summary)}>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="crumbs"><a href={l('/models')}>{t('Models')}</a> / {p.name}</p>
+      <span class="label">{t(m.category)}</span>
+      <h1>{m.name}</h1>
+      <p class="lead">{t(m.summary)}</p>
+      <p><code>{modelId(m)}</code></p>
+      <div class="actions">
+        <a class="btn btn-primary" href={l('/get-api-key')}>{t('Get API key')}</a>
+        <a class="btn btn-ghost" href={l('/pricing')}>{t('Compare pricing')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap two-col" style="align-items:start;padding-block:32px">
+    <div class="table-wrap" data-reveal>
+      <table style="min-width:0">
+        <tbody>
+          <tr><th scope="row">{t('Company')}</th><td>{p.name}</td></tr>
+          <tr><th scope="row">{t(m.unit === '1M tokens' ? 'Input / 1M tokens' : `Price per ${m.unit}`)}</th><td>{money(m.input)}</td></tr>
+          {m.output !== undefined && <tr><th scope="row">{t('Output / 1M tokens')}</th><td>{money(m.output)}</td></tr>}
+          {m.context && <tr><th scope="row">{t('Context window')}</th><td>{contextLabel(m.context)}</td></tr>}
+          <tr><th scope="row">{t('Speed')}</th><td>{t(m.speed)}</td></tr>
+          <tr><th scope="row">{t('Released')}</th><td>{m.released}</td></tr>
+          <tr><th scope="row">{t('Features')}</th><td>{m.tags.map((tag) => t(tag)).join(lang === 'zh' ? '、' : ', ')}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <CodeTabs samples={samples(m)} />
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t('You might also like')}</h2>
+      <div class="grid cols-3">{related.map((r) => <ModelCard model={r} />)}</div>
+    </div>
+  </section>
+</Base>
